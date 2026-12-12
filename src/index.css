@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #090f1e;
+    color: #f4f6fb;
+    font-family: 'Inter', system-ui, sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #090f1e;
+    overflow-x: hidden;
+  }
+
+  /* Accessible focus-visible ring across all interactive elements */
+  :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07090e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 149, 168, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.65);
+}
+
+/* Glass surface helper */
+.glass-panel {
+  background: rgba(14, 19, 30, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Static CSS backdrop fallback when WebGL is unavailable */
+.webgl-fallback-bg {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.14), transparent 50%),
+    linear-gradient(180deg, #090f1e 0%, #0f1b33 50%, #090f1e 100%);
+}
+
+/* Smooth animated aurora mesh background */
+.animated-aurora-bg {
+  background: linear-gradient(145deg, #070b16 0%, #0b1428 45%, #091122 100%);
+}
+
+@keyframes auroraDriftA {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-2%, 10%, 0) scale(0.96);
+  }
+}
+
+@keyframes auroraDriftB {
+  0% {
+    transform: translate3d(6%, 4%, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-8%, -6%, 0) scale(0.95);
+  }
+  100% {
+    transform: translate3d(4%, -8%, 0) scale(1.1);
+  }
+}
+
+@keyframes auroraDriftC {
+  0% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-6%, 8%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(6%, -4%, 0) scale(0.98);
+  }
+}
+
+.aurora-orb-a {
+  animation: auroraDriftA 22s ease-in-out infinite alternate;
+}
+
+.aurora-orb-b {
+  animation: auroraDriftB 26s ease-in-out infinite alternate;
+}
+
+.aurora-orb-c {
+  animation: auroraDriftC 30s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb-a,
+  .aurora-orb-b,
+  .aurora-orb-c {
+    animation: none;
+  }
+}
