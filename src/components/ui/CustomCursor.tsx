@@ -6,12 +6,13 @@ interface CustomCursorProps {
 
 /**
  * Magnetic cyan ring cursor for desktop pointer devices.
- * Automatically disabled on touch devices and when prefers-reduced-motion is active.
+ * Stays hidden until first pointer movement and disables on touch/reduced-motion.
  */
 export function CustomCursor({ reducedMotion }: CustomCursorProps) {
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
 
   useEffect(() => {
@@ -23,15 +24,16 @@ export function CustomCursor({ reducedMotion }: CustomCursorProps) {
     setEnabled(finePointer);
     if (!finePointer) return;
 
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-    let ringX = mouseX;
-    let ringY = mouseY;
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
     let rafId = 0;
 
     const onMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      setHasMoved(true);
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
       }
@@ -58,7 +60,7 @@ export function CustomCursor({ reducedMotion }: CustomCursorProps) {
     };
   }, [reducedMotion]);
 
-  if (!enabled) return null;
+  if (!enabled || !hasMoved) return null;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
@@ -67,7 +69,7 @@ export function CustomCursor({ reducedMotion }: CustomCursorProps) {
         className={`-ml-4 -mt-4 h-8 w-8 rounded-full border transition-[width,height,margin,border-color,background-color] duration-200 ${
           isInteractive
             ? '-ml-6 -mt-6 h-12 w-12 border-[#38BDF8] bg-[#38BDF8]/10'
-            : 'border-[#38BDF8]/60 bg-transparent'
+            : 'border-[#38BDF8]/65 bg-transparent'
         }`}
       />
       <div

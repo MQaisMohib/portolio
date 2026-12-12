@@ -55,7 +55,7 @@ export default function App() {
             }
           });
         },
-        { threshold: 0.35 },
+        { rootMargin: '-40% 0px -40% 0px', threshold: 0 },
       );
       obs.observe(el);
       observers.push(obs);
@@ -80,18 +80,24 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen text-[#F4F6FB]">
-      {/* Smooth animated aurora gradient backdrop */}
-      <div className="animated-aurora-bg pointer-events-none fixed inset-0 -z-20 overflow-hidden" aria-hidden="true">
-        <div className="aurora-orb-a absolute -left-32 -top-32 h-[34rem] w-[34rem] rounded-full bg-[#38BDF8]/18 blur-[120px]" />
-        <div className="aurora-orb-b absolute -right-24 top-1/3 h-[32rem] w-[32rem] rounded-full bg-[#6366F1]/18 blur-[130px]" />
-        <div className="aurora-orb-c absolute -bottom-32 left-1/4 h-[30rem] w-[30rem] rounded-full bg-[#0EA5E9]/14 blur-[120px]" />
+    <div className="relative z-0 min-h-screen text-[#F4F6FB]">
+      {/* Rich animated gradient base + cyan/magenta glow blobs + perspective grid */}
+      <div
+        className="animated-aurora-bg pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="aurora-orb-a absolute -left-32 -top-28 h-[36rem] w-[36rem] rounded-full bg-[#38BDF8]/25 blur-[130px]" />
+        <div className="aurora-orb-b absolute -right-28 top-1/4 h-[34rem] w-[34rem] rounded-full bg-[#C026D3]/22 blur-[140px]" />
+        <div className="aurora-orb-c absolute -bottom-32 left-1/3 h-[32rem] w-[32rem] rounded-full bg-[#38BDF8]/18 blur-[130px]" />
+        {/* Subtle perspective grid */}
         <div
-          className="absolute inset-0 opacity-[0.035]"
+          className="absolute inset-0 opacity-[0.07]"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(244,246,251,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(244,246,251,0.5) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(244,246,251,0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(244,246,251,0.55) 1px, transparent 1px)',
             backgroundSize: '64px 64px',
+            maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 85%)',
+            WebkitMaskImage: 'radial-gradient(ellipse at center, black 35%, transparent 85%)',
           }}
         />
       </div>
@@ -108,11 +114,12 @@ export default function App() {
         onHoverSkill={setHoveredSkill}
         isProjectHovered={isProjectHovered}
         isCtaHovered={isCtaHovered}
+        isSkillsActive={activeSection === 'skills'}
       />
 
       <Navbar activeSection={activeSection} />
 
-      <main className="relative z-10">
+      <main className="pointer-events-none relative z-20">
         <HeroSection reducedMotion={reducedMotion} />
         <AboutSection reducedMotion={reducedMotion} />
         <SkillsSection

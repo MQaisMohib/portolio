@@ -13,7 +13,7 @@ function evaluateDeviceTier(): DeviceTier {
     return {
       isMobile: false,
       isLowPower: false,
-      particleCount: 1000,
+      particleCount: 1500,
       enableEnvironment: true,
       dpr: [1, 2],
     };
@@ -27,7 +27,7 @@ function evaluateDeviceTier(): DeviceTier {
   return {
     isMobile,
     isLowPower,
-    particleCount: isLowPower ? 320 : 1000,
+    particleCount: isLowPower ? 360 : 1500,
     enableEnvironment: !isLowPower,
     dpr: isLowPower ? [1, 1.5] : [1, 2],
   };
