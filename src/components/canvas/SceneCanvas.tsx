@@ -1,6 +1,7 @@
 import { Component, type ReactNode, Suspense, lazy, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, Preload } from '@react-three/drei';
+import { Preload } from '@react-three/drei';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { CameraRig } from './CameraRig';
 import type { DeviceTier } from '../../hooks/useDeviceTier';
 import type { SkillCategory, SkillItem } from '../../data/portfolio';
@@ -20,6 +21,7 @@ interface SceneCanvasProps {
   onHoverSkill: (skill: SkillItem | null) => void;
   isProjectHovered: boolean;
   isCtaHovered: boolean;
+  isSkillsActive: boolean;
 }
 
 class WebGLErrorBoundary extends Component<
@@ -57,8 +59,8 @@ function hasWebGLSupport(): boolean {
 }
 
 /**
- * Persistent fixed WebGL Canvas with lazy-loaded 3D scenes,
- * studio noir lighting, and a static CSS fallback if WebGL is unavailable.
+ * Persistent fixed WebGL Canvas (z-10) layered cleanly above the animated aurora backdrop (z-0)
+ * and below the DOM overlay (z-20), with desktop-only Bloom postprocessing.
  */
 export function SceneCanvas({
   scrollProgressRef,
@@ -69,31 +71,29 @@ export function SceneCanvas({
   onHoverSkill,
   isProjectHovered,
   isCtaHovered,
+  isSkillsActive,
 }: SceneCanvasProps) {
   const webglSupported = useMemo(() => hasWebGLSupport(), []);
-  const staticFallback = <div className="webgl-fallback-bg fixed inset-0 -z-10" aria-hidden="true" />;
+  const staticFallback = <div className="webgl-fallback-bg fixed inset-0 z-0" aria-hidden="true" />;
+  const enableBloom = !deviceTier.isMobile && !deviceTier.isLowPower && !reducedMotion;
 
   if (!webglSupported) {
     return staticFallback;
   }
 
   return (
-    <div className="fixed inset-0 -z-10" aria-hidden="true">
+    <div className="fixed inset-0 z-10" aria-hidden="true">
       <WebGLErrorBoundary fallback={staticFallback}>
         <Canvas
           dpr={deviceTier.dpr}
-          camera={{ position: [0, 0, 8], fov: 45, near: 0.1, far: 60 }}
+          camera={{ position: [0, 0, 8.5], fov: 45, near: 0.1, far: 60 }}
           gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
         >
-          <fog attach="fog" args={['#090F1E', 12, 32]} />
-
-          {/* Studio noir lighting */}
-          <ambientLight intensity={0.45} color="#162447" />
-          <directionalLight position={[6, 8, 6]} intensity={1.15} color="#F4F6FB" />
-          <pointLight position={[-6, 3, 4]} intensity={2.5} color="#38BDF8" distance={24} />
-          <pointLight position={[4, -5, 2]} intensity={1.6} color="#6366F1" distance={20} />
-
-          {deviceTier.enableEnvironment && <Environment preset="night" />}
+          {/* Studio lighting with cyan & magenta rim highlights */}
+          <ambientLight intensity={0.75} color="#C7D2FE" />
+          <directionalLight position={[6, 8, 6]} intensity={1.6} color="#F4F6FB" />
+          <pointLight position={[-6, 3, 5]} intensity={3.2} color="#38BDF8" distance={26} />
+          <pointLight position={[5, -4, 4]} intensity={2.4} color="#C026D3" distance={24} />
 
           <CameraRig scrollProgressRef={scrollProgressRef} reducedMotion={reducedMotion} />
 
@@ -104,13 +104,19 @@ export function SceneCanvas({
               reducedMotion={reducedMotion}
               isMobile={deviceTier.isMobile}
             />
-            <AboutScene scrollProgressRef={scrollProgressRef} reducedMotion={reducedMotion} />
+            <AboutScene
+              scrollProgressRef={scrollProgressRef}
+              reducedMotion={reducedMotion}
+              isMobile={deviceTier.isMobile}
+            />
             <SkillsScene
               scrollProgressRef={scrollProgressRef}
               activeCategory={activeSkillCategory}
               hoveredSkillId={hoveredSkillId}
               onHoverSkill={onHoverSkill}
               reducedMotion={reducedMotion}
+              isMobile={deviceTier.isMobile}
+              isActiveSection={isSkillsActive}
             />
             <ProjectsBackdrop
               scrollProgressRef={scrollProgressRef}
@@ -124,6 +130,12 @@ export function SceneCanvas({
             />
             <Preload all />
           </Suspense>
+
+          {enableBloom && (
+            <EffectComposer>
+              <Bloom mipmapBlur luminanceThreshold={0.9} intensity={0.6} />
+            </EffectComposer>
+          )}
         </Canvas>
       </WebGLErrorBoundary>
     </div>

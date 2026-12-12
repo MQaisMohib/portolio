@@ -9,8 +9,7 @@ interface ProjectsBackdropProps {
 }
 
 /**
- * Ambient 3D wireframe terrain grid behind the Projects section
- * that intensifies its cyan glow when a project card is hovered.
+ * Pulsing 3D wave grid behind the Projects section.
  */
 export default function ProjectsBackdrop({
   scrollProgressRef,
@@ -18,21 +17,32 @@ export default function ProjectsBackdrop({
   reducedMotion,
 }: ProjectsBackdropProps) {
   const groupRef = useRef<THREE.Group>(null);
+  const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
 
   useFrame((state, delta) => {
     const scroll = scrollProgressRef.current;
-    const active = scroll >= 0.56 && scroll <= 0.90;
+    const active = scroll >= 0.56 && scroll <= 0.92;
 
     if (groupRef.current) {
       groupRef.current.visible = active;
-      if (active && !reducedMotion) {
-        groupRef.current.position.y = -4.2 + Math.sin(state.clock.elapsedTime * 0.4) * 0.12;
+    }
+    if (!active) return;
+
+    if (meshRef.current && !reducedMotion) {
+      const pos = meshRef.current.geometry.attributes.position;
+      const t = state.clock.elapsedTime;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const wave = Math.sin(x * 0.45 + t * 1.1) * Math.cos(y * 0.45 + t * 0.9) * 0.32;
+        pos.setZ(i, wave);
       }
+      pos.needsUpdate = true;
     }
 
-    if (materialRef.current && active) {
-      const targetOpacity = isProjectHovered ? 0.34 : 0.14;
+    if (materialRef.current) {
+      const targetOpacity = isProjectHovered ? 0.42 : 0.22;
       materialRef.current.opacity = reducedMotion
         ? targetOpacity
         : THREE.MathUtils.lerp(materialRef.current.opacity, targetOpacity, 1 - Math.exp(-6 * delta));
@@ -40,15 +50,15 @@ export default function ProjectsBackdrop({
   });
 
   return (
-    <group ref={groupRef} position={[0, -4.2, -2]} rotation={[-Math.PI / 2.6, 0, 0]}>
-      <mesh>
-        <planeGeometry args={[22, 16, 28, 20]} />
+    <group ref={groupRef} position={[0, -3.9, -2.5]} rotation={[-Math.PI / 2.5, 0, 0]}>
+      <mesh ref={meshRef}>
+        <planeGeometry args={[26, 18, 32, 24]} />
         <meshBasicMaterial
           ref={materialRef}
           color="#38BDF8"
           wireframe
           transparent
-          opacity={0.14}
+          opacity={0.22}
         />
       </mesh>
     </group>

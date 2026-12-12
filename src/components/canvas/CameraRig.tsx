@@ -13,13 +13,12 @@ interface Keyframe {
   lookAt: [number, number, number];
 }
 
-// Camera choreography across the 5 portfolio chapters
 const KEYFRAMES: Keyframe[] = [
-  { at: 0.0, pos: [0, 0, 8], lookAt: [0, 0, 0] },
-  { at: 0.22, pos: [-2.5, -1.5, 4.5], lookAt: [0.5, -1.5, -2] },
-  { at: 0.46, pos: [0, 1.8, 7.5], lookAt: [0, 0, 0] },
-  { at: 0.70, pos: [1.5, -3.0, 9.0], lookAt: [0, -3.0, 0] },
-  { at: 1.0, pos: [0, -6.0, 6.5], lookAt: [0, -6.0, -1] },
+  { at: 0.0, pos: [0, 0, 8.5], lookAt: [0, 0, 0] },
+  { at: 0.23, pos: [-0.8, -1.2, 7.5], lookAt: [0.8, -1.2, 0] },
+  { at: 0.48, pos: [0, 1.4, 8.2], lookAt: [0, -0.2, 0] },
+  { at: 0.72, pos: [0, -2.5, 9.2], lookAt: [0, -3.5, 0] },
+  { at: 1.0, pos: [0, -6.0, 7.8], lookAt: [0, -6.0, 0] },
 ];
 
 const targetPos = new THREE.Vector3();
@@ -27,8 +26,7 @@ const targetLook = new THREE.Vector3();
 const currentLook = new THREE.Vector3(0, 0, 0);
 
 /**
- * Interpolates camera position and lookAt target along normalized scroll progress
- * with damped pointer parallax.
+ * Scroll-driven camera rig with smooth damped pointer parallax.
  */
 export function CameraRig({ scrollProgressRef, reducedMotion }: CameraRigProps) {
   const { camera, pointer } = useThree();
@@ -37,7 +35,6 @@ export function CameraRig({ scrollProgressRef, reducedMotion }: CameraRigProps) 
   useFrame((_, delta) => {
     const t = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
 
-    // Find surrounding keyframes
     let start = KEYFRAMES[0];
     let end = KEYFRAMES[KEYFRAMES.length - 1];
     for (let i = 0; i < KEYFRAMES.length - 1; i++) {
