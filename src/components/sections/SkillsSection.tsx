@@ -12,7 +12,8 @@ interface SkillsSectionProps {
 const CATEGORIES: Array<SkillCategory | 'All'> = ['All', 'Frontend', 'Backend & DB', 'Tools & APIs'];
 
 /**
- * 03. Skills section with category filter pills and HUD synced to the 3D orbital constellation.
+ * 03. Skills section: 12-column layout with interactive controls on the left
+ * and the 3D orbital constellation on the right (above text on <1024px).
  */
 export function SkillsSection({
   activeCategory,
@@ -30,65 +31,56 @@ export function SkillsSection({
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative flex min-h-screen flex-col justify-between px-4 py-24 sm:px-6 lg:px-10"
+      className="relative flex min-h-screen items-center py-24 scroll-mt-20"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 md:px-10 lg:grid-cols-12 lg:gap-12">
+        {/* Controls & skill pills column */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-auto order-2 glass-panel rounded-3xl p-6 sm:p-8 lg:order-1 lg:col-span-6"
         >
           <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#38BDF8]">
             03 / Skills
           </span>
           <h2
             id="skills-heading"
-            className="mt-2 font-display text-3xl font-bold tracking-tight text-[#F4F6FB] sm:text-4xl"
+            className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F4F6FB] sm:text-4xl lg:text-5xl"
           >
             Interactive Tech Constellation
           </h2>
-        </motion.div>
+          <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+            {hoveredSkill
+              ? `${hoveredSkill.name}: ${hoveredSkill.summary}`
+              : 'Hover any orbiting 3D node or select a technology below to inspect my production stack.'}
+          </p>
 
-        {/* Category Filter Pills */}
-        <div role="tablist" aria-label="Skill categories" className="flex flex-wrap gap-2">
-          {CATEGORIES.map((category) => {
-            const active = activeCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onCategoryChange(category)}
-                className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors ${
-                  active
-                    ? 'bg-[#38BDF8] font-semibold text-[#07090E]'
-                    : 'glass-panel text-[#8B95A8] hover:border-[#38BDF8]/40 hover:text-[#F4F6FB]'
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Bottom HUD: active skill summary + accessible keyboard skill pills */}
-      <div className="mx-auto mt-auto w-full max-w-6xl pt-56 sm:pt-72">
-        <div className="glass-panel rounded-2xl p-4 sm:p-5">
-          <div className="mb-3 flex flex-col justify-between gap-2 border-b border-white/10 pb-3 sm:flex-row sm:items-center">
-            <span className="font-mono text-xs uppercase tracking-wider text-[#38BDF8]">
-              {hoveredSkill ? `${hoveredSkill.name} · ${hoveredSkill.category}` : 'Hover any 3D node or select below'}
-            </span>
-            <p className="text-xs text-[#8B95A8] sm:text-sm">
-              {hoveredSkill
-                ? hoveredSkill.summary
-                : 'Real stack extracted across Next.js, TypeScript, Supabase, MapLibre GL, and browser APIs.'}
-            </p>
+          {/* Category Filter Pills */}
+          <div role="tablist" aria-label="Skill categories" className="mt-6 flex flex-wrap gap-2">
+            {CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onCategoryChange(category)}
+                  className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors ${
+                    active
+                      ? 'bg-[#38BDF8] font-semibold text-[#0B1026]'
+                      : 'border border-white/15 bg-white/5 text-[#CBD5E1] hover:border-[#38BDF8]/50 hover:text-[#F4F6FB]'
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5">
             {filteredSkills.map((skill) => {
               const isSelected = hoveredSkill?.id === skill.id;
               return (
@@ -99,10 +91,10 @@ export function SkillsSection({
                   onMouseLeave={() => onHoverSkill(null)}
                   onFocus={() => onHoverSkill(skill)}
                   onBlur={() => onHoverSkill(null)}
-                  className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors ${
+                  className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors ${
                     isSelected
-                      ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]'
-                      : 'border-white/10 bg-white/5 text-[#F4F6FB]/85 hover:border-[#38BDF8]/50'
+                      ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-[#38BDF8]'
+                      : 'border-white/15 bg-white/5 text-[#F4F6FB] hover:border-[#38BDF8]/50'
                   }`}
                 >
                   {skill.name}
@@ -110,7 +102,13 @@ export function SkillsSection({
               );
             })}
           </div>
-        </div>
+        </motion.div>
+
+        {/* Open 3D orbital constellation stage */}
+        <div
+          className="order-1 min-h-[260px] sm:min-h-[320px] lg:order-2 lg:col-span-6 lg:min-h-[440px]"
+          aria-hidden="true"
+        />
       </div>
     </section>
   );

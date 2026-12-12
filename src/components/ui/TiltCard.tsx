@@ -122,7 +122,7 @@ export function TiltCard({
           : undefined,
         transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
-      className="glass-panel group relative flex flex-col overflow-hidden rounded-2xl transition-colors duration-300 hover:border-[#38BDF8]/50"
+      className="glass-panel group relative flex h-full w-full flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:border-[#38BDF8]/65 hover:shadow-[0_0_28px_rgba(56,189,248,0.22)]"
     >
       {/* Dynamic specular sheen */}
       {enableTilt && (
@@ -167,7 +167,7 @@ export function TiltCard({
           </div>
         </div>
 
-        <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-[#8B95A8]">
+        <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-[#CBD5E1]">
           {project.description}
         </p>
 
